@@ -6,6 +6,7 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
+import { createCorsOptions } from "./config/cors.js";
 import { apiLimiter } from "./middleware/rateLimit.js";
 import { notFound, errorHandler } from "./middleware/error.js";
 
@@ -18,10 +19,9 @@ import chatRoutes from "./routes/chatRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 
 const app = express();
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
 app.use(helmet());
-app.use(cors({ origin: clientUrl, credentials: true }));
+app.use(cors(createCorsOptions(process.env.CLIENT_URL)));
 app.use("/api", apiLimiter);
 
 app.use(express.json({ limit: "100kb" }));

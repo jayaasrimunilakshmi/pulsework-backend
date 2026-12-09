@@ -8,6 +8,7 @@ import app from "./app.js";
 import connectDB from "./config/db.js";
 import logger from "./config/logger.js";
 import { configureCloudinary } from "./config/cloudinary.js";
+import { createCorsOptions } from "./config/cors.js";
 import { setIO } from "./utils/socketStore.js";
 import { setupSockets } from "./sockets/socketHandler.js";
 
@@ -20,11 +21,10 @@ for (const name of ["MONGO_URI", "JWT_SECRET"]) {
 }
 
 const server = http.createServer(app);
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
 // ---------- Socket.IO ----------
 const io = new Server(server, {
-  cors: { origin: process.env.SOCKET_CORS_ORIGIN || clientUrl, credentials: true },
+  cors: createCorsOptions(process.env.SOCKET_CORS_ORIGIN, process.env.CLIENT_URL),
 });
 setIO(io);
 setupSockets(io);
